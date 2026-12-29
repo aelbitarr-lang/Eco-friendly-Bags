@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>معرض التغليف التفاعلي 3D | شنط كرافت وقماش غير منسوج</title>
+  
+  <!-- استيراد خط عربي عصري (Tajawal) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+
+  <!-- استيراد مكتبة Google Model Viewer -->
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+
+  <style>
+    :root {
+      --bg-color: #121417;
+      --panel-bg: rgba(28, 32, 38, 0.85);
+      --accent: #d4a373;
+      --text-main: #f8f9fa;
+      --text-muted: #adb5bd;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Tajawal', sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at center, #1f242b 0%, var(--bg-color) 100%);
+      color: var(--text-main);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* الهيدر العلوي */
+    header {
+      position: absolute;
+      top: 0;
+      width: 100%;
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+      background: linear-gradient(to bottom, rgba(18, 20, 23, 0.9), transparent);
+    }
+
+    .brand h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .brand p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* مكون العرض ثلاثي الأبعاد */
+    model-viewer {
+      width: 100%;
+      height: 100%;
+      --poster-color: transparent;
+    }
+
+    /* تنسيق النقاط التفاعلية (Hotspots) */
+    .hotspot {
+      display: block;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 3px solid #ffffff;
+      background-color: var(--accent);
+      box-shadow: 0 0 12px rgba(212, 163, 115, 0.8);
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .hotspot:hover, .hotspot:focus {
+      transform: scale(1.25);
+      outline: none;
+    }
+
+    .hotspot-annotation {
+      background: var(--panel-bg);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+      color: var(--text-main);
+      display: none;
+      font-size: 0.85rem;
+      padding: 10px 14px;
+      position: absolute;
+      width: 210px;
+      bottom: 30px;
+      right: -95px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      pointer-events: none;
+    }
+
+    .hotspot-annotation strong {
+      display: block;
+      color: var(--accent);
+      margin-bottom: 4px;
+      font-size: 0.95rem;
+    }
+
+    .hotspot:focus .hotspot-annotation,
+    .hotspot:hover .hotspot-annotation {
+      display: block;
+    }
+
+    /* لوحة التحكم السفلية */
+    .controls-panel {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--panel-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 14px 20px;
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+      width: 92%;
+      max-width: 480px;
+      z-index: 10;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .section-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* أزرار الألوان */
+    .color-swatches {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .swatch {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.2);
+      cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .swatch:hover, .swatch.active {
+      transform: scale(1.15);
+      border-color: #ffffff;
+    }
+
+    /* أزرار الزوايا */
+    .camera-buttons {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .cam-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-main);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: background 0.2s;
+      flex: 1;
+    }
+
+    .cam-btn:hover {
+      background: var(--accent);
+      color: #121417;
+      font-weight: 700;
+    }
+
+    /* زر الواقع المعزز AR */
+    .ar-button {
+      background-color: var(--accent);
+      color: #121417;
+      font-weight: 700;
+      border: none;
+      border-radius: 20px;
+      padding: 8px 16px;
+      font-size: 0.85rem;
+      position: absolute;
+      top: 80px;
+      left: 20px;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(212, 163, 115, 0.4);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <h1>كتالوج التغليف 3D</h1>
+      <p>شنط كرافت وقماش غير منسوج (Non-Woven)</p>
+    </div>
+  </header>
+<model-viewer 
+    id="bag-viewer"
+    src="bag.glb"
+    ios-src=""
+    alt="نموذج ثلاثي الأبعاد لشنطة كرافت وقماش غير منسوج"
+    shadow-intensity="1.2"
+    shadow-softness="0.8"
+    camera-controls
+    auto-rotate
+    auto-rotate-delay="1500"
+    ar
+    ar-modes="webxr scene-viewer quick-look"
+    environment-image="neutral"
+    exposure="1">
+
+    <!-- زر الواقع المعزز -->
+    <button slot="ar-button" class="ar-button">
+      📱 معاينة على الطبيعة (AR)
+    </button>
+
+    <!-- نقطة تفاعلية 1: المقبض -->
+    <button class="hotspot" slot="hotspot-handle" data-position="0m 0.85m 0.1m" data-normal="0m 0m 1m">
+      <div class="hotspot-annotation">
+        <strong>المقبض (اليد)</strong>
+        متاح يد ورق مبروم متين أو يد قماش مخيطة تتحمل حتى 10 كجم.
+      </div>
+    </button>
+
+    <!-- نقطة تفاعلية 2: الخامة -->
+    <button class="hotspot" slot="hotspot-material" data-position="0m 0.1m 0.44m" data-normal="0m 0m 1m">
+      <div class="hotspot-annotation">
+        <strong>الخامة والجرامات</strong>
+        ورق كرافت (100 - 150 جرام) أو قماش غير منسوج (70 - 100 جرام).
+      </div>
+    </button>
+
+    <!-- نقطة تفاعلية 3: القاعدة والجنب -->
+    <button class="hotspot" slot="hotspot-base" data-position="0.62m -0.6m 0m" data-normal="1m 0m 0m">
+      <div class="hotspot-annotation">
+        <strong>التوسعة والقاعدة</strong>
+        قاعدة مقواة مع جنب (Gusset) قابل للتوسيع حسب مقاس المنتج.
+      </div>
+    </button>
+
+  </model-viewer>
+
+  <!-- لوحة التحكم السفلية -->
+  <div class="controls-panel">
+    <span class="section-label">اختر لون الخامة للمعاينة الفورية:</span>
+    <div class="color-swatches">
+      <!-- كرافت بني -->
+      <button class="swatch active" style="background-color: #c19a6b;" data-color="#c19a6b" title="كرافت بني طبيعي"></button>
+      <!-- أبيض ناصع -->
+      <button class="swatch" style="background-color: #f1f3f5;" data-color="#f1f3f5" title="أبيض"></button>
+      <!-- أسود ملكي -->
+      <button class="swatch" style="background-color: #212529;" data-color="#212529" title="أسود"></button>
+      <!-- كحلي -->
+      <button class="swatch" style="background-color: #1d3557;" data-color="#1d3557" title="كحلي"></button>
+      <!-- أخضر -->
+      <button class="swatch" style="background-color: #2d6a4f;" data-color="#2d6a4f" title="أخضر"></button>
+    </div>
+
+    <div class="camera-buttons">
+      <button class="cam-btn" onclick="setCamera('0deg 75deg 105%')">الواجهة</button>
+      <button class="cam-btn" onclick="setCamera('90deg 75deg 105%')">الجنب (التوسعة)</button>
+      <button class="cam-btn" onclick="setCamera('0deg 25deg 105%')">المقبض من أعلى</button>
+    </div>
+  </div>
+
+  <script>
+    const modelViewer = document.querySelector('#bag-viewer');
+    const swatches = document.querySelectorAll('.swatch');
+
+    // تغيير لون خامة المجسم برمجياً
+    swatches.forEach(swatch => {
+      swatch.addEventListener('click', (event) => {
+        // تحديث الشكل النشط للزر
+        swatches.forEach(s => s.classList.remove('active'));
+        event.target.classList.add('active');
+
+        const colorString = event.target.dataset.color;
+        
+        // التأكد من تحميل المجسم وتطبيق اللون على الخامة الأساسية
+        if (modelViewer.model && modelViewer.model.materials.length > 0) {
+          const material = modelViewer.model.materials[0];
+          material.pbrMetallicRoughness.setBaseColorFactor(colorString);
+        }
+      });
+    });
+
+    // تحريك الكاميرا بسلاسة لزوايا محددة
+    function setCamera(orbit) {
+      modelViewer.cameraOrbit = orbit;
+    }
+  </script>
+
+</body>
+</html>
+
